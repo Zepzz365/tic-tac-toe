@@ -7,15 +7,36 @@
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <div id="player-1" class="player"></div>
+    <div id="player-1" class="player playing">
+      <div>X</div>
+      <input type="text" id="name-1" placeholder="Name" />
+      <div>Score:</div>
+      <div id="score-1"></div>
+    </div>
     <section>
+      <div>Result is:</div>
+      <div id="result">Playing</div>
       <div class="buttons">
-        <button></button>
-        <button></button><button></button><button></button><button></button
-        ><button></button><button></button><button></button><button></button>
+        <button id="button-0"></button>
+        <button id="button-1"></button>
+        <button id="button-2"></button>
+        <button id="button-3"></button>
+        <button id="button-4"></button>
+        <button id="button-5"></button>
+        <button id="button-6"></button>
+        <button id="button-7"></button>
+        <button id="button-8"></button>
       </div>
+      <button id="replay">Play Again</button>
+      <button id="reset">Reset</button>
     </section>
-    <div id="player-2" class="player"></div>
+    <div id="player-2" class="player">
+      <div>O</div>
+      <input type="text" id="name-2" placeholder="Name" />
+
+      <div>Score:</div>
+      <div id="score-2"></div>
+    </div>
     <script src="script.js"></script>
   </body>
 </html>

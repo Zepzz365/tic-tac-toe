@@ -2,9 +2,12 @@ const player1 = createPlayer("player1", "X")
 const player2 = createPlayer("player2", "O")
 
 
-
 const gameBoard = (function (){
     let board = new Array(9).fill("");
+
+    const resetBoard = function(){
+        board = new Array(9).fill("")
+    }
 
     const canPlace = function(area){
         if (board[area] === ""){
@@ -13,20 +16,37 @@ const gameBoard = (function (){
         return false
     }
 
-    const place = (area,sign) => board[area] = sign
+    const place = function(area,sign){
+        let btn = document.querySelector(`#button-${area}`)
+        if (sign == "X"){
+            btn.classList.add("red")
+        }
+        else{
+            btn.classList.add("blue")
+        }
+        board[area] = sign
+    }
 
     const getBoard = () => board
     return{
         canPlace,
         place,
         getBoard,
+        resetBoard
     }
 
 })();
+const result = document.getElementById("result")
+const ply1 = document.querySelector("#player-1")
+const ply2 = document.querySelector("#player-2")
+const scr1 = document.querySelector("#score-1")
+const scr2 = document.querySelector("#score-2")
+scr1.textContent = "0"
+scr2.textContent = "0"
 
 const gameController = (function(player1,player2) {
-    let player = player1
-    let area;
+    let starter = player1
+    let player = starter
 
     const changePlayer = function(){
         if (player === player1){
@@ -34,6 +54,12 @@ const gameController = (function(player1,player2) {
         }else{
             player = player1
         }
+        ply1.classList.toggle("playing")
+        ply2.classList.toggle("playing")
+    }
+
+    const getPlayer = function() {
+        return player.name
     }
 
     const isFinished = function(){
@@ -77,8 +103,8 @@ const gameController = (function(player1,player2) {
         
     }
 
-    const play = function(){
-        area = Number(prompt(`${player.name} , choose an area between 0-8`))
+    const play = function(area){
+        //area = Number(prompt(`${player.name} , choose an area between 0-8`))
 
         if (gameBoard.canPlace(area)){
             gameBoard.place(area, player.sign)
@@ -86,23 +112,37 @@ const gameController = (function(player1,player2) {
         }
         else{
             console.log("cannot be placed, turn did not change")
-            gameController.play()
         }
         console.log(gameBoard.getBoard())
         let [cond, winner] = gameController.isFinished()
-        if (cond === false){
-            gameController.play()
-        } else if (cond === "tie"){
+        if (cond === "tie"){
             console.log("no winner")
+            result.textContent = "No winner"
+            ply1.classList = "player"
+            ply2.classList = "player"
             return
-        } else {
+        } else if(cond == true) {
             console.log(`${winner} won`)
+            result.textContent = `${winner} won`
+            ply1.classList = "player"
+            ply2.classList = "player"
+            if (winner == "X"){
+                result.textContent = (document.getElementById("name-1").value || "X") + " won" 
+                scr1.textContent = Number(scr1.textContent) +1
+            }else {
+                result.textContent = (document.getElementById("name-2").value || "O") + " won" 
+                scr2.textContent = Number(scr2.textContent) +1
+            }
             return 
+        }else{
+            result.textContent = "..."
         }
     }
     return {
         play,
-        isFinished
+        isFinished,
+        getPlayer,
+        starter,
     }
 
 })(player1,player2);
@@ -112,3 +152,41 @@ function createPlayer (name, sign){
     return {name, sign, getPlayer}
 }
 // gameController.play()
+const buttons = document.querySelector(".buttons")
+buttons.addEventListener("click", (event) => {
+    if (gameController.isFinished()[0] === false){
+        const btn = event.target.id
+        const num = Number(btn.split("-")[1])
+        console.log(num)
+        gameController.play(num)
+    }  
+})
+
+const reset = document.querySelector("#reset")
+const replay = document.querySelector("#replay")
+
+replay.addEventListener("click" , () =>{
+    gameBoard.resetBoard()
+    const btns = document.querySelectorAll(".buttons > button")
+    btns.forEach((btn) =>{
+        btn.classList = ""
+    })
+    ply1.classList = "player"
+    ply2.classList = "player"
+
+    if (gameController.starter == player1){
+        gameController.starter = player2
+        ply2.classList.add("playing")
+
+    }else{
+        gameController.starter = player1
+        ply1.classList.add("playing")
+    }
+
+})
+
+reset.addEventListener("click", () =>{
+    replay.click()
+    scr1.textContent = "0"
+    scr2.textContent = "0"
+})
